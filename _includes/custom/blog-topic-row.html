@@ -1,0 +1,45 @@
+{%- comment -%}
+  The topic buttons of one format, for custom/blog-list.html:
+    {% include custom/blog-topic-row.html kind=list_k items=kind_items hidden=true %}
+  `kind` is a format from _data/kinds.yml, `items` its entries; `hidden` starts the row hidden (the blog page shows
+  it when the format is picked); `clear` adds the "Clear" button (format pages, which have no Format row).
+  Topics: the format's `topics` list in _data/kinds.yml when it has one, otherwise the topics its entries use; in the
+  order of _data/blog_categories.yml. The first `site.blog_topic_chips` topics with entries are buttons; the rest, and
+  listed topics with no entries yet (greyed), go under "Other".
+{%- endcomment -%}
+{%- assign row_kind = include.kind -%}
+{%- assign row_items = include.items -%}
+{%- assign max_chips = site.blog_topic_chips | default: 3 -%}
+{%- assign shown = 0 -%}
+{%- capture chips %}{% endcapture -%}
+{%- capture other_with_posts %}{% endcapture -%}
+{%- capture other_empty %}{% endcapture -%}
+{%- for row_topic in site.data.blog_categories -%}
+  {%- if row_kind.topics -%}{%- unless row_kind.topics contains row_topic.name -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+  {%- assign n = row_items | where_exp: "p", "p.categories contains row_topic.name" | size -%}
+  {%- if n > 0 and shown < max_chips -%}
+    {%- capture chips %}{{ chips }}<button type="button" class="filter-chip" data-topic-filter="{{ row_topic.name | slugify }}" aria-pressed="false" title="{{ row_topic.description | escape }}">{{ row_topic.name }}<span class="count">{{ n }}</span></button>{% endcapture -%}
+    {%- assign shown = shown | plus: 1 -%}
+  {%- elsif n > 0 -%}
+    {%- capture other_with_posts %}{{ other_with_posts }}<li role="none"><button type="button" role="menuitem" class="other-item" data-topic-filter="{{ row_topic.name | slugify }}" data-label="{{ row_topic.name | escape }}" title="{{ row_topic.description | escape }}">{{ row_topic.name }}<span class="count">{{ n }}</span></button></li>{% endcapture -%}
+  {%- elsif row_kind.topics -%}
+    {%- capture other_empty %}{{ other_empty }}<li role="none"><span class="other-item is-empty" role="menuitem" aria-disabled="true" title="{{ row_topic.description | escape }}">{{ row_topic.name }}<span class="count">nothing yet</span></span></li>{% endcapture -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign other_all = other_with_posts | append: other_empty | strip -%}
+{%- assign chips = chips | strip -%}
+{%- if chips != "" or other_all != "" or include.clear %}
+  <div class="filter-row" role="group" aria-label="Topics in {{ row_kind.name | escape }}" data-topics-for="{{ row_kind.id }}"{% if include.hidden %} hidden{% endif %}>
+    <span class="filter-label">Topic</span>
+    {{ chips }}
+    {%- if other_all != "" %}
+    <div class="filter-other">
+      <button type="button" class="filter-chip other-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="other-menu-{{ row_kind.id }}" aria-pressed="false"><span class="other-label">Other</span><i class="fas fa-chevron-down fa-xs" aria-hidden="true"></i></button>
+      <ul class="other-menu" id="other-menu-{{ row_kind.id }}" role="menu" aria-label="More topics" hidden>{{ other_all }}</ul>
+    </div>
+    {%- endif %}
+    {%- if include.clear %}
+    <button type="button" class="filter-clear" hidden>Clear <span aria-hidden="true">&times;</span></button>
+    {%- endif %}
+  </div>
+{%- endif -%}

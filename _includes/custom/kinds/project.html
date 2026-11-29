@@ -1,0 +1,17 @@
+{%- comment -%}
+  Project: status, links and stack, at the top of the page. Front matter:
+    status: in progress        (or done, paused)
+    repo: https://github.com/... (optional)
+    demo: https://...            (optional)
+    stack: [Python, PyTorch]     (optional)
+{%- endcomment -%}
+{%- if include.position == "top" %}
+<div class="kind-box kind-box--project">
+  <span class="kind-status kind-status--{{ page.status | slugify }}">{{ page.status }}</span>
+  {%- if page.repo or page.demo %}<span class="pub-links">
+    {%- if page.repo %}<a href="{{ page.repo }}"><i class="fab fa-github" aria-hidden="true"></i> Code</a>{% endif -%}
+    {%- if page.demo %}<a href="{{ page.demo }}"><i class="fa-solid fa-play" aria-hidden="true"></i> Demo</a>{% endif -%}
+  </span>{% endif -%}
+  {%- if page.stack %}<span class="kind-stack">{% for stack_item in page.stack %}<span>{{ stack_item }}</span>{% endfor %}</span>{% endif %}
+</div>
+{%- endif -%}

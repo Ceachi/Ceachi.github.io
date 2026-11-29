@@ -1,0 +1,17 @@
+---
+layout: archive
+title: "Blog"
+permalink: /blog/
+author_profile: true
+redirect_from:
+  - /year-archive/
+---
+
+{% comment %}
+  Blog: every entry (posts and blogs in several parts), with filters for format and topic.
+  The list and its filters live in _includes/custom/blog-list.html (also used by each format's own page,
+  /blog/<slug>/, made by _plugins/kind_pages.rb). Papers are not listed here: they have their own page
+  (_pages/publications.html, "My Academic Papers").
+{% endcomment %}
+
+{% include custom/blog-list.html %}

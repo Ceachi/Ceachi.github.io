@@ -1,0 +1,77 @@
+{%- comment -%}
+  Collapsible menu on a blog post: language switch (English / Română) and the table of contents.
+  On the parts of a blog in several parts (English only): {% include custom/post-menu.html lang_switch="off" %}
+  Translations are linked through the shared `ref` in the front matter (English in _posts/, Romanian in _posts/ro/).
+  The contents list is built in the browser from the post's h2 headings. On wide screens the menu sits fixed
+  to the right of the article; otherwise it stays at the top of the post.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign versions = site.posts | where: "ref", page.ref -%}
+{%- assign en_version = versions | where: "lang", "en" | first -%}
+{%- assign ro_version = versions | where: "lang", "ro" | first -%}
+<details class="post-menu" open>
+  <summary>{% if lang == 'ro' %}Cuprins{% else %}On this page{% endif %}</summary>
+  {%- unless include.lang_switch == "off" %}
+  <div class="post-menu__lang" role="group" aria-label="{% if lang == 'ro' %}Limbă{% else %}Language{% endif %}">
+    {%- if en_version -%}
+      <a href="{{ en_version.url | relative_url }}" lang="en" hreflang="en"{% if lang == 'en' %} aria-current="true"{% endif %}>English</a>
+    {%- endif -%}
+    {%- if ro_version -%}
+      <a href="{{ ro_version.url | relative_url }}" lang="ro" hreflang="ro"{% if lang == 'ro' %} aria-current="true"{% endif %}>Română</a>
+    {%- else -%}
+      <span class="is-missing" lang="ro" title="Not translated yet">Română</span>
+    {%- endif -%}
+  </div>
+  {%- endunless %}
+  <ol class="post-menu__toc" data-post-toc></ol>
+</details>
+<script>
+  (function () {
+    var menu = document.currentScript.previousElementSibling;
+    /* Headings come after this script in the page, so build the menu once the page is parsed.
+       Block comments only: production compresses the page onto one line. */
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(menu); });
+    else init(menu);
+  })();
+  function init(menu) {
+    var list = menu.querySelector('[data-post-toc]');
+    var article = document.querySelector('.page__inner-wrap');
+    var headings = Array.prototype.slice.call(document.querySelectorAll('.page__content h2[id]'));
+    headings.forEach(function (h) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    if (!headings.length) list.hidden = true;
+
+    /* Fixed to the right of the article when there is room; otherwise inline at the top. */
+    function place() {
+      var rect = article.getBoundingClientRect();
+      var room = window.innerWidth - rect.right;
+      if (room >= 280) {
+        menu.classList.add('is-side');
+        menu.style.left = (rect.right + 32) + 'px';
+        menu.style.width = Math.min(260, room - 56) + 'px';
+        menu.open = true;
+      } else {
+        menu.classList.remove('is-side');
+        menu.style.left = menu.style.width = '';
+      }
+    }
+    place();
+    window.addEventListener('resize', place);
+
+    /* Highlight the section being read. */
+    var links = list.querySelectorAll('a');
+    function highlight() {
+      var current = headings[0];
+      headings.forEach(function (h) { if (h.getBoundingClientRect().top < 140) current = h; });
+      links.forEach(function (a) { a.classList.toggle('is-active', current && a.getAttribute('href') === '#' + current.id); });
+    }
+    highlight();
+    window.addEventListener('scroll', highlight, { passive: true });
+  }
+</script>

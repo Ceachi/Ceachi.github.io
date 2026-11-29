@@ -1,0 +1,42 @@
+---
+# Atom feed of the blog: English posts and blogs in several parts (_includes/custom/blog-items.html). It replaces
+# the feed jekyll-feed would generate (the plugin skips feed.xml when this file exists) so that Romanian translations
+# do not appear a second time. Based on jekyll-feed 0.17.
+layout: null
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <generator uri="https://jekyllrb.com/" version="{{ jekyll.version }}">Jekyll</generator>
+  <link href="{{ page.url | absolute_url }}" rel="self" type="application/atom+xml" />
+  <link href="{{ '/' | absolute_url }}" rel="alternate" type="text/html" hreflang="en" />
+  <updated>{{ site.time | date_to_xmlschema }}</updated>
+  <id>{{ page.url | absolute_url | xml_escape }}</id>
+  <title type="html">{{ site.title | smartify | xml_escape }}</title>
+  {% if site.description %}<subtitle>{{ site.description | xml_escape }}</subtitle>{% endif %}
+  <author><name>{{ site.author.name | xml_escape }}</name></author>
+
+  {% include custom/blog-items.html %}
+  {% assign feed_posts = blog_items %}
+  {% unless site.show_drafts %}{% assign feed_posts = feed_posts | where_exp: "p", "p.draft != true" %}{% endunless %}
+  {% assign feed_posts = feed_posts | sort: "date" | reverse %}
+  {% for feed_post in feed_posts limit: 20 %}
+    {% assign feed_title = feed_post.title | smartify | strip_html | normalize_whitespace | xml_escape %}
+    <entry xml:lang="en">
+      <title type="html">{{ feed_title }}</title>
+      <link href="{{ feed_post.url | absolute_url }}" rel="alternate" type="text/html" title="{{ feed_title }}" />
+      <published>{{ feed_post.date | date_to_xmlschema }}</published>
+      <updated>{{ feed_post.last_modified_at | default: feed_post.date | date_to_xmlschema }}</updated>
+      <id>{{ feed_post.id | absolute_url | xml_escape }}</id>
+      <content type="html" xml:base="{{ feed_post.url | absolute_url | xml_escape }}"><![CDATA[{{ feed_post.content | strip }}]]></content>
+      <author><name>{{ site.author.name | xml_escape }}</name></author>
+      {% for feed_category in feed_post.categories %}<category term="{{ feed_category | xml_escape }}" />{% endfor %}
+      {% for feed_tag in feed_post.tags %}<category term="{{ feed_tag | xml_escape }}" />{% endfor %}
+      {% if feed_post.excerpt %}<summary type="html"><![CDATA[{{ feed_post.excerpt | strip_html | normalize_whitespace }}]]></summary>{% endif %}
+      {% if feed_post.header.teaser %}
+        {% assign feed_image = feed_post.header.teaser | prepend: '/images/' | absolute_url %}
+        <media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="{{ feed_image | xml_escape }}" />
+      {% endif %}
+    </entry>
+  {% endfor %}
+</feed>

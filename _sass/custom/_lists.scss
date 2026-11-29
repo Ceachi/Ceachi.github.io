@@ -1,0 +1,81 @@
+/* Image-left rows (blog, publications, home), link pills and abstracts. */
+/* ---------- Image-left rows (blog list, publications, home) ---------- */
+.page__content .row-list, .row-list { list-style: none; margin: 0; padding: 0; }
+.row-item {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1.25rem;
+  align-items: start;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--global-border-color);
+}
+.row-item:first-child { padding-top: 0.25rem; }
+.row-item:last-child { border-bottom: 0; }
+.row-item[hidden] { display: none; }
+.row-item.is-compact { grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: 0.75rem 0; }
+.row-thumb { position: relative; display: block; }
+.row-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; }
+.row-badge {
+  position: absolute; top: 0.4rem; left: 0.4rem;
+  padding: 0.15rem 0.5rem; border-radius: 999px;
+  font-size: 0.65em; font-weight: 700; line-height: 1.4;
+  background: var(--global-link-color); color: #fff;
+}
+.row-text { min-width: 0; }
+.row-item .row-title { margin: 0; font-size: 1.05em; line-height: 1.35; }
+.row-item .row-title a { color: var(--global-text-color); text-decoration: none; }
+.row-item .row-title a:hover { color: var(--global-link-color); }
+.row-item.is-compact .row-title { font-size: 0.95em; }
+.row-item .row-authors, .row-item .row-venue, .row-item .row-desc, .row-item .row-meta, .row-item .row-category,
+.page__inner-wrap .row-authors, .page__inner-wrap .row-venue, .page__inner-wrap .row-category { margin: 0.25rem 0 0; font-size: 0.8em; line-height: 1.5; }
+.row-authors strong { color: var(--global-text-color); }
+.row-venue, .row-meta { color: var(--global-text-color-light); }
+.row-category a { font-weight: 700; color: var(--global-link-color); text-decoration: none; }
+.row-meta a { color: inherit; }
+@media (max-width: 600px) {
+  .row-item, .row-item.is-compact { grid-template-columns: 6rem 1fr; gap: 0.8rem; }
+  .row-badge { display: none; }
+}
+
+/* ---------- Link pills (DOI, PDF, BibTeX, Blog post, Code) ---------- */
+.row-item .pub-links, .page__content .pub-links, .page__inner-wrap .pub-links { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0 0; }
+.pub-links a {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.2rem 0.65rem; border-radius: 999px;
+  font-size: 0.72em; font-weight: 600; line-height: 1.4; text-decoration: none;
+  border: 1px solid var(--global-link-color); color: var(--global-link-color);
+}
+.pub-links a:hover, .pub-links a:focus-visible { background: var(--global-link-color); color: #fff; }
+.page__content .pub-citation { font-size: 0.8em; color: var(--global-text-color-light); margin-top: 1.25rem; }
+
+/* Publication page: breathing room between the link pills and the summary. */
+.page__inner-wrap header .pub-links { margin-bottom: 1.5rem; }
+
+/* Abstracts: toggle button in list rows, full text on the publication page. */
+.pub-links .abstract-toggle {
+  display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;
+  padding: 0.2rem 0.65rem; border-radius: 999px; font: inherit; font-size: 0.72em; font-weight: 600; line-height: 1.4;
+  border: 1px solid var(--global-link-color); color: var(--global-link-color); background: transparent;
+}
+.pub-links .abstract-toggle:hover, .pub-links .abstract-toggle[aria-expanded="true"] { background: var(--global-link-color); color: #fff; }
+.row-item .row-abstract {
+  margin-top: 0.7rem; padding: 0.75rem 0.9rem; border-radius: 6px;
+  background: var(--global-code-background-color); border-left: 3px solid var(--global-link-color);
+  font-size: 0.78em; line-height: 1.6;
+}
+.row-item .row-abstract[hidden] { display: none; }
+.row-item .row-abstract p { margin: 0 0 0.6em; font-size: 1em; }
+.row-item .row-abstract p:last-child { margin-bottom: 0; }
+.page__content .pub-abstract-title { font-size: 1.1em; margin-top: 0; }
+.page__content .pub-abstract p { font-size: 0.9em; line-height: 1.65; }
+
+/* Abstract box opened by the "Abstract" button, in list rows and on blog posts. */
+.page__inner-wrap .row-abstract {
+  margin-top: 0.7rem; padding: 0.75rem 0.9rem; border-radius: 6px;
+  background: var(--global-code-background-color); border-left: 3px solid var(--global-link-color);
+  font-size: 0.78em; line-height: 1.6;
+}
+.page__inner-wrap .row-abstract[hidden] { display: none; }
+.page__inner-wrap .row-abstract p { margin: 0 0 0.6em; font-size: 1em; }
+.page__inner-wrap .row-abstract p:last-child { margin-bottom: 0; }
+.page__inner-wrap header .row-abstract { margin-bottom: 1rem; }

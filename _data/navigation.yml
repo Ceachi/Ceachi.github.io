@@ -1,0 +1,7 @@
+# Header links, in order. The name in the top-left corner links to the About page.
+main:
+  - title: "Blog"
+    url: /blog/
+
+  - title: "CV"
+    url: /cv/

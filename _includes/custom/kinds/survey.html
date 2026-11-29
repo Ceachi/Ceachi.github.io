@@ -1,0 +1,32 @@
+{%- comment -%}
+  Survey: the question it answers (top) and the papers it covers (bottom). Front matter:
+    question: The question the survey answers.
+    papers:
+      - title: Paper title
+        authors: Surname I., Surname I., et al.
+        year: 2021
+        venue: Journal or conference (optional)
+        doi: 10.xxxx/...          (or url: https://...)
+        note: One line on what it adds to the question (optional)
+{%- endcomment -%}
+{%- if include.position == "top" -%}
+  {%- assign survey_years = page.papers | map: "year" | compact | sort %}
+<div class="kind-box">
+  <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+  {%- assign survey_ro = false %}{% if page.lang == 'ro' %}{% assign survey_ro = true %}{% endif %}
+  <span><strong>{% if survey_ro %}Întrebare:{% else %}Question:{% endif %}</strong> {{ page.question }}<br>
+  <span class="kind-box__meta">{{ page.papers.size }} {% if survey_ro %}articole{% else %}papers{% endif %}{% if survey_years.size > 0 %}, {{ survey_years | first }}{% if survey_years.last != survey_years.first %}&ndash;{{ survey_years | last }}{% endif %}{% endif %} &middot; <a href="#papers">{% if survey_ro %}vezi lista{% else %}see the list{% endif %}</a></span></span>
+</div>
+{%- elsif include.position == "bottom" and page.papers %}
+<h2 id="papers">{% if page.lang == 'ro' %}Articolele din această sinteză{% else %}Papers in this survey{% endif %}</h2>
+<ol class="kind-papers">
+  {%- for survey_paper in page.papers -%}
+    {%- if survey_paper.doi %}{% assign paper_link = 'https://doi.org/' | append: survey_paper.doi %}{% else %}{% assign paper_link = survey_paper.url %}{% endif %}
+  <li>
+    {% if paper_link %}<a href="{{ paper_link }}">{{ survey_paper.title }}</a>{% else %}{{ survey_paper.title }}{% endif %}
+    <span class="kind-papers__meta">{{ survey_paper.authors }}{% if survey_paper.venue %} &middot; <i>{{ survey_paper.venue }}</i>{% endif %}{% if survey_paper.year %}, {{ survey_paper.year }}{% endif %}</span>
+    {%- if survey_paper.note %}<span class="kind-papers__note">{{ survey_paper.note }}</span>{% endif %}
+  </li>
+  {%- endfor %}
+</ol>
+{%- endif -%}

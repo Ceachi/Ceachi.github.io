@@ -1,0 +1,58 @@
+{%- comment -%}
+  One image-left row for a blog post or a publication:
+    {% include custom/list-row.html item=row_post %}               full row (blog, papers page, archives)
+    {% include custom/list-row.html item=row_post compact=true %}  smaller row, no buttons (home page)
+    {% include custom/list-row.html item=row_post id_suffix=tag %} when the same item can appear twice on a page
+                                                                   (keeps the Abstract box ids unique)
+  Image: header.teaser (inside /images/).
+  Publications show authors, venue, a badge and the paper buttons.
+  Posts show excerpt, format (kind, linking to its own page) and topic (category), date, tags, and the paper buttons
+  too when `paper:` names a publication. A project's `status` is shown next to the date.
+  The first page of a blog in several parts (_series/<blog>/index.md) shows like a post, with "N parts" instead of
+  the reading time.
+{%- endcomment -%}
+{%- assign it = include.item -%}
+{%- assign uid = it.id | slugify -%}
+{%- if include.id_suffix -%}{%- assign uid = uid | append: '-' | append: include.id_suffix | slugify -%}{%- endif -%}
+{%- if it.collection == 'publications' -%}
+<li class="row-item{% if include.compact %} is-compact{% endif %}" data-type="publication">
+  <a class="row-thumb" href="{{ it.url | relative_url }}" tabindex="-1" aria-hidden="true">
+    {%- if it.header.teaser -%}<img src="{{ it.header.teaser | prepend: '/images/' | relative_url }}" alt="" loading="lazy">{%- endif -%}
+    {%- if it.badge and include.compact != true -%}<span class="row-badge">{{ it.badge }}</span>{%- endif -%}
+  </a>
+  <div class="row-text">
+    <h3 class="row-title"><a href="{{ it.url | relative_url }}">{{ it.title }}</a></h3>
+    {%- if it.authors %}<p class="row-authors">{{ it.authors | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{% endif -%}
+    <p class="row-venue"><i>{{ it.venue }}</i>{% if it.category != 'in-progress' %}, {{ it.date | date: '%b %Y' }}{% endif %}</p>
+    {%- unless include.compact %}{% include custom/pub-links.html item=it abstract_id=uid %}{% endunless -%}
+  </div>
+</li>
+{%- else -%}
+{%- assign row_category = it.categories | first -%}
+{%- assign row_kind = site.data.kinds | where: "id", it.kind | first -%}
+<li class="row-item{% if include.compact %} is-compact{% endif %}" data-kind="{{ it.kind }}" data-category="{{ row_category | slugify }}">
+  <a class="row-thumb" href="{{ it.url | relative_url }}" tabindex="-1" aria-hidden="true">
+    {%- if it.header.teaser -%}<img src="{{ it.header.teaser | prepend: '/images/' | relative_url }}" alt="" loading="lazy">{%- endif -%}
+  </a>
+  <div class="row-text">
+    <h3 class="row-title"><a href="{{ it.url | relative_url }}">{{ it.title }}</a></h3>
+    {%- if it.excerpt %}<p class="row-desc">{{ it.excerpt | strip_html | strip }}</p>{% endif -%}
+    <p class="row-category">
+      {%- if row_kind %}<a class="row-kind" href="{{ '/blog/' | append: row_kind.slug | append: '/' | relative_url }}"><i class="{{ row_kind.icon }}" aria-hidden="true"></i> {{ row_kind.label }}</a>{% endif -%}
+      {%- if row_kind and row_category %}<span class="row-sep" aria-hidden="true">&middot;</span>{% endif -%}
+      {%- if row_category %}<a href="{{ '/categories/' | relative_url }}#{{ row_category | slugify }}"><i class="fas fa-tag fa-sm" aria-hidden="true"></i> {{ row_category }}</a>{% endif -%}
+    </p>
+    {%- assign words = it.content | strip_html | number_of_words -%}
+    {%- assign wpm = site.words_per_minute | default: 200 -%}{%- comment -%} same rate as the post page {%- endcomment -%}
+    {%- assign minutes = words | divided_by: wpm | at_least: 1 -%}
+    <p class="row-meta">{{ it.date | date: '%B %-d, %Y' }} &middot; {% if it.series_overview %}{{ it.part_count }} parts{% else %}{{ minutes }} min read{% endif %}{% if it.status %} &middot; <span class="row-status">{{ it.status }}</span>{% endif %}
+      {%- unless include.compact -%}{%- if it.tags.size > 0 %} &middot; {% for tag in it.tags %}<a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>{% unless forloop.last %}&ensp;{% endunless %}{% endfor %}{% endif -%}{%- endunless -%}
+    </p>
+    {%- if it.paper and include.compact != true -%}
+      {%- assign paper_path = "_publications/" | append: it.paper | append: ".md" -%}
+      {%- assign paper = site.publications | where: "relative_path", paper_path | first -%}
+      {%- if paper %}{% include custom/pub-links.html item=paper abstract_id=uid skip_blog=true %}{% endif -%}
+    {%- endif -%}
+  </div>
+</li>
+{%- endif -%}

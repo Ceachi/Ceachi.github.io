@@ -1,0 +1,22 @@
+{%- comment -%}
+  Paper buttons: Abstract, DOI, PDF/HTML, BibTeX, Blog post, Code.
+    {% include custom/pub-links.html item=paper abstract_id="abs-x" skip_blog=true %}
+  item        a publication (front matter: doi, paperurl + optional paperlabel, bibtexurl, blog, code, abstract)
+  abstract_id when given (and the paper has an abstract), adds an "Abstract" button that opens the element with
+              that id; the caller renders it (see list-row.html). The click handler is in custom/scripts.html.
+  skip_blog   hide "Blog post" (used on the blog post itself)
+{%- endcomment -%}
+{%- assign it = include.item -%}
+{%- assign show_abstract = false -%}{%- if include.abstract_id and it.abstract -%}{%- assign show_abstract = true -%}{%- endif -%}
+{%- assign show_blog = false -%}{%- if it.blog and include.skip_blog != true -%}{%- assign show_blog = true -%}{%- endif -%}
+{%- if show_abstract or it.doi or it.paperurl or it.bibtexurl or show_blog or it.code -%}
+<p class="pub-links">
+  {%- if show_abstract %}<button type="button" class="abstract-toggle" aria-expanded="false" aria-controls="{{ include.abstract_id }}"><i class="fas fa-align-left" aria-hidden="true"></i> Abstract</button>{% endif -%}
+  {%- if it.doi %}<a href="https://doi.org/{{ it.doi }}"><i class="fas fa-link" aria-hidden="true"></i> DOI</a>{% endif -%}
+  {%- if it.paperurl %}<a href="{{ it.paperurl }}"><i class="fas {% if it.paperlabel == 'HTML' %}fa-globe{% else %}fa-file-pdf{% endif %}" aria-hidden="true"></i> {{ it.paperlabel | default: 'PDF' }}</a>{% endif -%}
+  {%- if it.bibtexurl %}<a href="{{ it.bibtexurl | relative_url }}"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</a>{% endif -%}
+  {%- if show_blog %}<a href="{{ it.blog | relative_url }}"><i class="fas fa-pen-nib" aria-hidden="true"></i> Blog post</a>{% endif -%}
+  {%- if it.code %}<a href="{{ it.code }}"><i class="fab fa-github" aria-hidden="true"></i> Code</a>{% endif -%}
+</p>
+{%- if show_abstract %}<div class="row-abstract" id="{{ include.abstract_id }}" hidden>{{ it.abstract | markdownify }}</div>{% endif -%}
+{%- endif -%}

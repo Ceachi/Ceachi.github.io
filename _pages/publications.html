@@ -1,0 +1,22 @@
+---
+layout: archive
+title: "My Academic Papers"
+permalink: /publications/
+author_profile: true
+---
+
+{% comment %}
+  Every paper in _publications/, newest first, as image-left rows (_includes/custom/list-row.html) with
+  Abstract / DOI / PDF / BibTeX / Code buttons. The home page shows the newest three and links here.
+  Papers are not listed on the blog: posts and papers stay separate.
+{% endcomment %}
+
+{% assign pubs = site.publications | sort: "date" | reverse %}
+<ul class="row-list">
+  {% for pub in pubs %}
+    {% include custom/list-row.html item=pub %}
+  {% endfor %}
+</ul>
+{% if site.author.semantic %}
+  <p class="section-more">All papers on <a href="{{ site.author.semantic }}">Semantic Scholar</a>.</p>
+{% endif %}

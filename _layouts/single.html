@@ -1,0 +1,118 @@
+---
+layout: default
+---
+
+{% include base_path %}
+
+{% if page.header.overlay_color or page.header.overlay_image or page.header.image %}
+  {% include page__hero.html %}
+{% endif %}
+
+{% if page.url != "/" and site.breadcrumbs %}
+  {% unless paginator %}
+    {% include breadcrumbs.html %}
+  {% endunless %}
+{% endif %}
+
+<div id="main" role="main">
+  {% include sidebar.html %}
+
+  <article class="page" itemscope itemtype="http://schema.org/CreativeWork">
+    {% if page.title %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
+    {% if page.excerpt %}<meta itemprop="description" content="{{ page.excerpt | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
+    {% if page.date %}<meta itemprop="datePublished" content="{{ page.date | date_to_xmlschema }}">{% endif %}
+    {% if page.modified %}<meta itemprop="dateModified" content="{{ page.modified | date_to_xmlschema }}">{% endif %}
+
+    <div class="page__inner-wrap">
+      {% unless page.header.overlay_color or page.header.overlay_image %}
+        <header>
+          {% if page.title %}<h1 class="page__title" itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>{% endif %}
+          {% if page.collection == 'series' %}{% include custom/series-nav.html position="top" %}{% endif %}
+          {% include custom/entry-kind.html position="label" %}
+          {% if page.read_time %}
+            <p class="page__meta"><i class="fa fa-clock" aria-hidden="true"></i> {% include read-time.html %}</p>
+          {% endif %}
+        {% if page.modified %}
+          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.modified | date: "%Y-%m-%d" }}">{{ page.modified | date: "%B %d, %Y" }}</time></p>
+        {% endif %}
+        
+        {% if page.collection == 'teaching' %}
+          <p> {{ page.type }}, <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }} </p>
+        {% elsif page.collection == 'publications' %}
+          {% if page.authors %}<p class="row-authors">{{ page.authors | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>{% endif %}
+          <p class="row-venue"><i>{{ page.venue }}</i>{% if page.category != 'in-progress' %}, {{ page.date | date: "%B %Y" }}{% endif %}</p>
+          <p class="row-category"><i class="fas fa-tag fa-sm" aria-hidden="true"></i> <a href="{{ '/publications/' | relative_url }}">My Academic Papers</a></p>
+          {% include custom/pub-links.html item=page %}
+        {% elsif page.collection == 'series' %}
+          {% if page.series_overview %}<p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time></p>{% endif %}
+        {% elsif page.venue and page.date %}
+          <p>Published in <i>{{ page.venue }}</i>, {{ page.date | default: "1900-01-01" | date: "%Y" }} </p>
+        {% elsif page.date %}
+          {% if page.lang == 'ro' %}
+          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> Publicat:</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d.%m.%Y" }}</time></p>
+          {% else %}
+          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
+          {% endif %}
+          {% if page.paper %}
+            {% assign paper_path = "_publications/" | append: page.paper | append: ".md" %}
+            {% assign paper = site.publications | where: "relative_path", paper_path | first %}
+            {% if paper %}{% include custom/pub-links.html item=paper abstract_id="paper-abstract" skip_blog=true %}{% endif %}
+          {% endif %}
+        {% endif %}    
+        </header>
+      {% endunless %}
+
+      <section class="page__content" itemprop="text">
+        {% if page.collection == 'posts' %}{% include custom/post-menu.html %}
+        {% elsif page.collection == 'series' and page.series_overview != true %}{% include custom/post-menu.html lang_switch="off" %}{% endif %}
+        {% include custom/entry-kind.html position="top" %}
+        {% if page.collection == 'publications' and page.abstract %}
+          <h2 class="pub-abstract-title">Abstract</h2>
+          <div class="pub-abstract">{{ page.abstract | markdownify }}</div>
+        {% endif %}
+        {{ content }}
+        {% include custom/entry-kind.html position="bottom" %}
+        {% if page.collection == 'series' %}{% include custom/series-nav.html position="bottom" %}{% endif %}
+
+        {% if page.collection == 'publications' %}
+          {% if page.citation %}<p class="pub-citation"><strong>Cite as:</strong> {{ page.citation }}</p>{% endif %}
+        {% else %}
+          {% include /components/citations.html
+              citation=page.citation
+              paperurl=page.paperurl
+              slidesurl=page.slidesurl
+              bibtexurl=page.bibtexurl
+          %}
+        {% endif %}
+
+        {% if page.link %}<div><a href="{{ page.link }}" class="btn">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
+      </section>
+
+      <footer class="page__meta">
+        {% if site.data.ui-text[site.locale].meta_label %}
+          <h4 class="page__meta-title">{{ site.data.ui-text[site.locale].meta_label }}</h4>
+        {% endif %}
+        {% include page__taxonomy.html %}
+      </footer>
+
+      {% if page.share %}{% include social-share.html %}{% endif %}
+
+      {% unless page.collection == 'publications' or page.collection == 'series' %}{% include post_pagination.html %}{% endunless %}
+    </div>
+  </article>
+
+  {% comment %}<!-- only show related on a post page when not disabled -->{% endcomment %}
+  {% assign related_same_lang = site.related_posts | where: "lang", page.lang %}
+  {% if page.id and page.related and related_same_lang.size > 0 %}
+    <div class="page__related">
+      {% if site.data.ui-text[site.locale].related_label %}
+        <h4 class="page__related-title">{% if page.lang == 'ro' %}Alte articole{% else %}{{ site.data.ui-text[site.locale].related_label | default: "You May Also Enjoy" }}{% endif %}</h4>
+      {% endif %}
+      <div class="grid__wrapper">
+        {% for post in related_same_lang limit:4 %}
+          {% include archive-single.html type="grid" %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>

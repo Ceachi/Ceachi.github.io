@@ -1,0 +1,13 @@
+{%- comment -%} Site-wide scripts for the local additions. Included from _includes/scripts.html. {%- endcomment -%}
+<script>
+  /* "Abstract" buttons (custom/pub-links.html) open and close the abstract they point to.
+     Inline scripts use only block comments: production compresses the page onto one line. */
+  document.addEventListener('click', function (e) {
+    var button = e.target.closest('.abstract-toggle');
+    if (!button) return;
+    var box = document.getElementById(button.getAttribute('aria-controls'));
+    if (!box) return;
+    box.hidden = !box.hidden;
+    button.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+  });
+</script>

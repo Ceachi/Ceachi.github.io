@@ -1,0 +1,19 @@
+# Blog categories. Every post (and every blog in several parts, in its index.md) uses exactly one of these names:
+#
+#   categories: [Digital Pathology]
+#
+# The build stops with an error if a post has no category or an unknown one (see _plugins/blog_rules.rb).
+# To add a category, add an entry here. The blog shows the first three that have posts as buttons, the rest under "Other".
+# icon: any Font Awesome 6 class, see https://fontawesome.com/search?o=r&m=free
+
+- name: Digital Pathology
+  description: Whole-slide images, foundation models for pathology, and taking AI from research into the lab.
+  icon: fa-solid fa-microscope
+
+- name: Large Language Models
+  description: LLMs, vision-language models and agents, and how to build useful systems with them.
+  icon: fa-solid fa-comments
+
+- name: Audio
+  description: Sound, speech and audio signals, and how to turn them into data a model can learn from.
+  icon: fa-solid fa-wave-square

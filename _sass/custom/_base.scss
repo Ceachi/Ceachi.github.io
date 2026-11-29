@@ -1,0 +1,30 @@
+/* Site-wide: accent colour and footer. */
+/* CV blue as the link/accent colour in the light theme (dark theme keeps its own). */
+html:not([data-theme="dark"]) {
+  --global-link-color: #1f4e79;
+  --global-link-color-hover: #163a5a;
+  --global-base-color: #1f4e79;
+}
+
+/* Footer in the normal page flow instead of fixed to the bottom of the screen (more room for content). */
+.page__footer { position: static; }
+
+/* Wide screens: the theme fixes the sidebar to the screen. With the footer in the page flow, the footer then slid
+   over the sidebar on short pages. Here the sidebar takes up its own space, so the footer always comes after it:
+   it scrolls with the page, and on screens tall enough to show all of it, it stays in view while scrolling.
+   ($sidebar-screen-min-width / $masthead-height are theme values.) */
+@media screen and (min-width: $sidebar-screen-min-width) {
+  .sidebar.sticky {
+    position: static;
+    height: auto;
+    bottom: auto;
+    padding-top: 0 !important; /* the theme script (jquery.greedy-navigation.js) adds the masthead height inline */
+    overflow: visible;
+  }
+}
+@media screen and (min-width: $sidebar-screen-min-width) and (min-height: 900px) {
+  .sidebar.sticky {
+    position: sticky;
+    top: calc(#{$masthead-height} + 1em);
+  }
+}

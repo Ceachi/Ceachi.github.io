@@ -1,0 +1,15 @@
+{%- comment -%}
+  Theory: the course the notes come from. Front matter:
+    source:
+      title: Name of the course
+      provider: Who teaches it (optional)
+      url: https://... (optional)
+{%- endcomment -%}
+{%- if include.position == "top" and page.source -%}
+  {%- assign src_title = page.source.title | default: page.source %}
+<div class="kind-box">
+  <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+  <span>{% if page.lang == 'ro' %}Notițe după{% else %}Notes from{% endif %} {% if page.source.url %}<a href="{{ page.source.url }}">{{ src_title }}</a>{% else %}<strong>{{ src_title }}</strong>{% endif %}
+  {%- if page.source.provider %} ({{ page.source.provider }}){% endif %}.</span>
+</div>
+{%- endif -%}

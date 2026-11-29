@@ -1,0 +1,13 @@
+{%- comment -%}
+  Image with an optional caption, for blog posts:
+    {% include custom/figure.html src="/images/posts/my-post/photo.jpg" caption="What the reader sees." %}
+  Optional: width="60%" for tall figures, alt="..." (defaults to the caption).
+  Click the image to open it full size in a new tab.
+{%- endcomment -%}
+<figure class="post-figure">
+  <a href="{{ include.src | relative_url }}" target="_blank" rel="noopener">
+    <img src="{{ include.src | relative_url }}" alt="{{ include.alt | default: include.caption | strip_html | escape }}" loading="lazy"
+      {% if include.width %}style="width: {{ include.width }}"{% endif %}>
+  </a>
+  {% if include.caption %}<figcaption>{{ include.caption | markdownify | remove: '<p>' | remove: '</p>' | strip }}</figcaption>{% endif %}
+</figure>

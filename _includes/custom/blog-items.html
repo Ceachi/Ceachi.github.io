@@ -1,0 +1,9 @@
+{%- comment -%}
+  Sets `blog_items`: what the blog lists, newest first. Every English post (Romanian translations are reached from
+  each post's language switch) and the first page of each blog in several parts (_series/<blog>/index.md).
+  Used by the blog, the home page, the category and tag pages, and feed.xml.
+    {% include custom/blog-items.html %}
+{%- endcomment -%}
+{%- assign blog_posts = site.posts | where: "lang", "en" -%}
+{%- assign blog_series = site.series | where: "series_overview", true -%}
+{%- assign blog_items = blog_posts | concat: blog_series | sort: "date" | reverse -%}

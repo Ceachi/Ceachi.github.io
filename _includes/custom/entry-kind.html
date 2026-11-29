@@ -1,0 +1,21 @@
+{%- comment -%}
+  The format (kind) of an entry, on its page: a post, or the first page of a blog in several parts.
+  From _layouts/single.html:
+    position="label"   under the title: the format (linking to its own page, /blog/<slug>/) and the topic
+    position="top"     at the start of the text: the format's details (e.g. a project's status and links)
+    position="bottom"  after the text: more details (e.g. a survey's list of papers)
+  Details live in _includes/custom/kinds/<id>.html when _data/kinds.yml gives the format `details: true`;
+  that file receives the same `position` and shows what belongs there.
+{%- endcomment -%}
+{%- if page.collection == 'posts' or page.series_overview -%}
+{%- assign entry_kind = site.data.kinds | where: "id", page.kind | first -%}
+{%- if entry_kind -%}
+  {%- if include.position == "label" -%}
+    {%- assign entry_topic = page.categories | first %}
+  <p class="entry-kind"><a href="{{ '/blog/' | append: entry_kind.slug | append: '/' | relative_url }}"><i class="{{ entry_kind.icon }}" aria-hidden="true"></i> {% if page.lang == 'ro' and entry_kind.label_ro %}{{ entry_kind.label_ro }}{% else %}{{ entry_kind.label }}{% endif %}</a>
+    {%- if entry_topic %}<span class="row-sep" aria-hidden="true">&middot;</span><a href="{{ '/categories/' | relative_url }}#{{ entry_topic | slugify }}">{{ entry_topic }}</a>{% endif %}</p>
+  {%- elsif entry_kind.details -%}
+    {% include custom/kinds/{{ entry_kind.id }}.html position=include.position %}
+  {%- endif -%}
+{%- endif -%}
+{%- endif -%}

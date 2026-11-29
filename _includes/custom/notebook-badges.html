@@ -1,0 +1,9 @@
+{%- comment -%}
+  Buttons at the top of a notebook post (made by tools/notebook_to_post.py):
+  "Open in Colab" (page.colab) and "View notebook" on GitHub (page.notebook, a path in this repo, on page.branch or main).
+{%- endcomment -%}
+<div class="nb-badges">
+  {%- if page.colab %}<a href="{{ page.colab }}" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>{% endif -%}
+  {%- if page.notebook %}<a class="nb-link" href="https://github.com/{{ site.repository }}/blob/{{ page.branch | default: 'main' }}/{{ page.notebook }}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> {% if page.lang == 'ro' %}Vezi notebook-ul{% else %}View notebook{% endif %}</a>{% endif -%}
+  <span class="nb-note">{% if page.lang == 'ro' %}Rezultatele de mai jos sunt cele salvate la rulare; nimic nu se execută în browser.{% else %}The outputs below were saved when the notebook was run; nothing runs in your browser.{% endif %}</span>
+</div>

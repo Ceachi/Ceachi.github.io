@@ -1,0 +1,60 @@
+# Formats of blog entries: what kind of writing an entry is. The topic (`categories:`) comes from the list of topics
+# in _data/blog_categories.yml; each format can limit itself to some of them with `topics`.
+#
+# Every post, and the index.md of every blog in several parts, has `kind: <id>` (default: coffee-post, set in _config.yml).
+# Add a format by adding an entry here; the blog filter, the labels and the format's own page follow from it.
+#
+#   id           value used in front matter (kind: survey)
+#   name         plural, for the filter button and the format's own page title
+#   label        singular, shown on each entry (label_ro: the same in Romanian, for translated posts)
+#   slug         address of the format's own page: /blog/<slug>/ (must not match a folder in _series/)
+#   description  one sentence, shown on the format's own page and as the filter button's tooltip
+#   icon         a Font Awesome 6 class, see https://fontawesome.com/search?o=r&m=free
+#   nav          true: also a link in the header menu, after Blog (optional)
+#   required     front-matter fields an entry of this format must have (optional; the build checks them)
+#   details      true: _includes/custom/kinds/<id>.html shows the extra fields on the entry's page (optional)
+#   topics       the topics this format can be about, names from _data/blog_categories.yml (optional). On the blog,
+#                picking the format shows these topics. Without it the format can be about any topic, and the blog
+#                shows the topics its entries use, so nothing has to be listed.
+
+- id: coffee-post
+  name: CoffeePosts
+  label: CoffeePost
+  label_ro: CoffeePost
+  slug: coffee-posts
+  description: Ideas, explanations and opinions, one topic at a time.
+  icon: fa-solid fa-mug-hot
+
+- id: theory
+  name: Theory
+  label: Theory
+  label_ro: Teorie
+  slug: theory
+  description: Mini-courses I write while learning something new, from my own notes.
+  icon: fa-solid fa-graduation-cap
+  required: [source]          # source: { title: ..., provider: ..., url: ... }  (the course the notes come from)
+  details: true
+  topics: [Audio, Large Language Models]
+
+- id: survey
+  name: Surveys
+  label: Survey
+  label_ro: Sinteză
+  slug: surveys
+  description: What a set of papers says about one question, with the papers listed.
+  icon: fa-solid fa-book-open
+  required: [question, papers]  # question: "..."   papers: [ { title, authors, year, venue, doi or url, note } ]
+  details: true
+  topics: [Digital Pathology, Large Language Models]
+
+- id: project
+  name: Projects
+  label: Project
+  label_ro: Proiect
+  slug: projects
+  description: Things I build, with their status, code and what I learned on the way.
+  icon: fa-solid fa-flask
+  nav: false
+  required: [status]          # status: in progress | done | paused;  optional: repo, demo, stack: [ ... ]
+  details: true
+  topics: [Digital Pathology, Large Language Models]

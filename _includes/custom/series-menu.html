@@ -1,0 +1,32 @@
+{%- comment -%}
+  Left column on the pages of a blog in several parts (_series/<blog>/): the blog's title and its parts, in file
+  name order, grouped under `part:` headings when the files set one. Included from _includes/sidebar.html.
+  On narrow screens the list sits above the text and starts closed.
+{%- endcomment -%}
+{%- assign series_docs = site.series | where: "series", page.series | sort: "relative_path" -%}
+{%- assign series_home = series_docs | where: "series_overview", true | first -%}
+{%- assign series_parts = series_docs | where_exp: "d", "d.series_overview != true" -%}
+<nav class="series-menu" aria-label="Parts of {{ series_home.title | escape }}">
+  <p class="series-menu__title"><a href="{{ series_home.url | relative_url }}"{% if page.url == series_home.url %} aria-current="page"{% endif %}>{{ series_home.title }}</a></p>
+  <details class="series-menu__list" open>
+    <summary>{{ series_parts.size }} parts</summary>
+    <ol>
+      {%- assign series_group = "" -%}
+      {%- for series_part in series_parts -%}
+        {%- if series_part.part and series_part.part != series_group -%}
+          {%- assign series_group = series_part.part %}
+      <li class="series-menu__group">{{ series_group }}</li>
+        {%- endif %}
+      <li><a href="{{ series_part.url | relative_url }}"{% if page.url == series_part.url %} aria-current="page"{% endif %}><span class="series-menu__num">{{ forloop.index }}</span>{{ series_part.title }}</a></li>
+      {%- endfor %}
+    </ol>
+  </details>
+  <script>
+    /* Inside the nav on purpose: the theme shows every direct child of the sidebar (.sticky > *), scripts too.
+       Block comments only: production compresses the page onto one line. */
+    (function () {
+      var list = document.currentScript.parentElement.querySelector('.series-menu__list');
+      if (list && window.innerWidth < 1024) list.open = false;
+    })();
+  </script>
+</nav>

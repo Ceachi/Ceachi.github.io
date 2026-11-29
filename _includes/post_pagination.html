@@ -1,0 +1,29 @@
+{%- comment -%}
+  Local override: previous / next links stay within the same language
+  (English posts link to English posts, Romanian to Romanian). Labels follow the post's language.
+{%- endcomment -%}
+{% include base_path %}
+{%- assign lang = page.lang | default: 'en' -%}
+{%- assign same_lang = site.posts | where: "lang", lang -%}
+{%- assign idx = -1 -%}
+{%- for p in same_lang -%}{%- if p.url == page.url -%}{%- assign idx = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+{%- assign newer = nil -%}{%- assign older = nil -%}
+{%- if idx > 0 -%}{%- assign newer_idx = idx | minus: 1 -%}{%- assign newer = same_lang[newer_idx] -%}{%- endif -%}
+{%- if idx >= 0 -%}{%- assign older_idx = idx | plus: 1 -%}{%- assign older = same_lang[older_idx] -%}{%- endif -%}
+{%- if lang == 'ro' -%}{%- assign label_prev = "Anterior" -%}{%- assign label_next = "Următor" -%}
+{%- else -%}{%- assign label_prev = site.data.ui-text[site.locale].pagination_previous | default: "Previous" -%}{%- assign label_next = site.data.ui-text[site.locale].pagination_next | default: "Next" -%}{%- endif -%}
+
+{% if older or newer %}
+  <nav class="pagination">
+    {% if older %}
+      <a href="{{ base_path }}{{ older.url }}" class="pagination--pager" title="{{ older.title | markdownify | strip_html }}">{{ label_prev }}</a>
+    {% else %}
+      <a href="#" class="pagination--pager disabled">{{ label_prev }}</a>
+    {% endif %}
+    {% if newer %}
+      <a href="{{ base_path }}{{ newer.url }}" class="pagination--pager" title="{{ newer.title | markdownify | strip_html }}">{{ label_next }}</a>
+    {% else %}
+      <a href="#" class="pagination--pager disabled">{{ label_next }}</a>
+    {% endif %}
+  </nav>
+{% endif %}

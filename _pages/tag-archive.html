@@ -1,0 +1,22 @@
+---
+layout: archive
+permalink: /tags/
+title: "Posts by Tags"
+author_profile: true
+---
+
+{% include base_path %}
+{% include custom/blog-items.html %}
+{% include group-by-array collection=blog_items field="tags" %}
+
+{% if group_names.size == 0 %}<p class="section-empty">No posts yet.</p>{% endif %}
+
+{% for tag_name in group_names %}
+  {% assign group_posts = group_items[forloop.index0] %}
+  <h2 id="{{ tag_name | slugify }}" class="archive__subtitle">{{ tag_name }}</h2>
+  <ul class="row-list">
+    {% for row_post in group_posts %}
+      {% include custom/list-row.html item=row_post id_suffix=tag_name %}
+    {% endfor %}
+  </ul>
+{% endfor %}

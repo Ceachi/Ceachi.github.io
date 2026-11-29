@@ -1,0 +1,51 @@
+{%- comment -%}
+  Navigation inside a blog in several parts (_series/<blog>/), from _layouts/single.html:
+    {% include custom/series-nav.html position="top" %}     under a part's title: "<blog title> · Part 2 of 5"
+    {% include custom/series-nav.html position="bottom" %}  after the text: the list of parts and "Start reading"
+                                                             on the first page; previous / next on a part
+{%- endcomment -%}
+{%- assign series_docs = site.series | where: "series", page.series | sort: "relative_path" -%}
+{%- assign series_home = series_docs | where: "series_overview", true | first -%}
+{%- assign series_parts = series_docs | where_exp: "d", "d.series_overview != true" -%}
+{%- assign series_i = nil -%}
+{%- for series_part in series_parts -%}{%- if series_part.url == page.url -%}{%- assign series_i = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+
+{%- if include.position == "top" -%}
+  {%- if series_i != nil -%}
+  <p class="series-kicker"><a href="{{ series_home.url | relative_url }}">{{ series_home.title }}</a> &middot; Part {{ series_i | plus: 1 }} of {{ series_parts.size }}</p>
+  {%- endif -%}
+
+{%- elsif page.series_overview -%}
+  {%- if series_parts.size > 0 %}
+  <h2 id="parts">Parts</h2>
+  <ol class="series-contents">
+    {%- assign series_group = "" -%}
+    {%- for series_part in series_parts -%}
+      {%- if series_part.part and series_part.part != series_group -%}
+        {%- assign series_group = series_part.part %}
+    <li class="series-contents__group">{{ series_group }}</li>
+      {%- endif %}
+    <li><span class="series-contents__num">{{ forloop.index }}</span><div><a href="{{ series_part.url | relative_url }}">{{ series_part.title }}</a>
+      {%- if series_part.description %}<p>{{ series_part.description }}</p>{% endif -%}</div></li>
+    {%- endfor %}
+  </ol>
+  {%- assign series_first = series_parts | first %}
+  <p class="series-start"><a class="btn btn--primary" href="{{ series_first.url | relative_url }}">Start reading &rarr;</a></p>
+  {%- endif -%}
+
+{%- elsif series_i != nil -%}
+  {%- assign series_next_i = series_i | plus: 1 -%}
+  {%- assign series_next = series_parts[series_next_i] -%}
+  {%- if series_i == 0 -%}
+    {%- assign series_prev = series_home -%}
+  {%- else -%}
+    {%- assign series_prev_i = series_i | minus: 1 -%}
+    {%- assign series_prev = series_parts[series_prev_i] -%}
+  {%- endif %}
+  <nav class="series-pager" aria-label="Previous and next part">
+    <a class="series-pager__prev" href="{{ series_prev.url | relative_url }}"><span>&larr; {% if series_i == 0 %}Start{% else %}Previous{% endif %}</span>{{ series_prev.title }}</a>
+    {%- if series_next %}
+    <a class="series-pager__next" href="{{ series_next.url | relative_url }}"><span>Next &rarr;</span>{{ series_next.title }}</a>
+    {%- endif %}
+  </nav>
+{%- endif -%}
