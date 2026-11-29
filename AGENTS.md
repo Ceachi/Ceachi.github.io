@@ -105,6 +105,6 @@ keep the change small, and add the file to the "Theme files edited locally" list
 3. Update `README.md` if you added, moved or renamed files.
 
 **Git.** Commit or push only when Bogdan asks. `origin` is the public repository Ceachi/Ceachi.github.io: a push
-to `main` deploys the live site (https://ceachi.github.io). `archive` is the old private repository: never push its
-branches (`academicpages-site`, `al-folio-site`, `archive-main`) to `origin`, their history contains a CV with the
+to `main` deploys the live site (https://ceachi.github.io). The old private repository Ceachi/personal-profile holds
+the earlier history: never add it as a remote or push anything from it here, its history contains a CV with the
 phone number. Never commit secrets; `Gemfile.lock`, `_site/` and `vendor/` are ignored on purpose.

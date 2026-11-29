@@ -199,6 +199,6 @@ The live site is built from the `main` branch of the public repository
 the workflow, which builds the site and deploys it to GitHub Pages in about two minutes (Settings → Pages → Source:
 GitHub Actions; progress in the repository's Actions tab).
 
-The earlier history lives in the private repository `Ceachi/personal-profile` (git remote `archive`, branches
-`academicpages-site`, `al-folio-site`, `archive-main`). Never push those branches to `origin`: their old commits
-contain a CV with the phone number. The public `main` was started fresh, without that history.
+The earlier history lives only in the private repository `Ceachi/personal-profile` (not cloned here). Do not add
+it as a remote or push anything from it to `origin`: its old commits contain a CV with the phone number. The public
+`main` was started fresh, without that history.
