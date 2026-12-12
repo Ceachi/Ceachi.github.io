@@ -9,3 +9,5 @@ end
 
 gem 'kramdown', '>= 2.5'
 gem 'kramdown-parser-gfm'
+# Liquid 4 needs bigdecimal, which Ruby 3.4 no longer loads by default (google-protobuf used to pull it in).
+gem 'bigdecimal'
