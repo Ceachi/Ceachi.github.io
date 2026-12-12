@@ -115,6 +115,11 @@ Text in Markdown: **bold**, *italic*, [links](https://example.com), lists, table
 {% include custom/figure.html src="/images/posts/my-post/figure.png" caption="Caption." %}
 ```
 
+Math is MathJax with kramdown's `$$...$$`: inside a sentence it is inline, in a paragraph of its own it is a
+display formula; a single `$` stays text (`tools/notebook_to_post.py` rewrites a notebook's `$x$` for you).
+Diagrams: a ```` ```mermaid ```` block (drawn on a light panel in both themes; top-down `flowchart TD` reads better on
+phones). Interactive charts: a ```` ```plotly ```` block holding the chart's Plotly JSON (it follows the light/dark theme).
+
 The build stops, naming the file, if a post has no category (or an unknown one), no `excerpt`, no `ref`, a missing
 teaser image, a `paper:` that matches no file in `_publications/`, or is a Romanian post without its English
 original, has a `lang` that does not match its folder, or shares its `ref` with another post in the same language.

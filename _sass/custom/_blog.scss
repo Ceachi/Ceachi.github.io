@@ -65,6 +65,13 @@ button.other-item:hover, button.other-item:focus-visible { background: var(--glo
 .post-figure { margin: 1.5rem 0; text-align: center; }
 .post-figure img { max-width: 100%; border-radius: 6px; }
 .post-figure figcaption { font-size: 0.75em; color: var(--global-text-color-light); margin-top: 0.4rem; }
+/* Mermaid diagrams (```mermaid blocks, drawn by assets/js/_main.js with Mermaid's light theme). They sit on the code
+   background, which stays light in both themes: on the dark page the arrows were otherwise invisible. */
+.page__content pre > code.language-mermaid {
+  display: block; padding: 1rem; border-radius: 6px; text-align: center;
+  background: var(--global-code-background-color); color: var(--global-code-text-color);
+}
+.page__content pre > code.language-mermaid svg { max-width: 100%; height: auto; }
 
 /* ---------- Blog post menu: language switch + contents (collapsible) ---------- */
 .page__content .post-menu {

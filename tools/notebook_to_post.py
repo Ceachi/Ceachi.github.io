@@ -54,6 +54,32 @@ def output_block(inner, markdown=True, extra_class=""):
     return f'<div class="{cls}"{attr}>\n\n{inner}\n\n</div>'
 
 
+CODE = re.compile(r"(```.*?```|~~~.*?~~~|`[^`\n]+`)", re.S)          # left alone by fix_math
+DISPLAY_MATH = re.compile(r"(\$\$.+?\$\$)", re.S)
+# $x$ as Pandoc reads it: no space after the opening $ or before the closing one, no digit after the closing one
+# (so "$5 and $10" stays text).
+INLINE_MATH = re.compile(r"(?<![\\$])\$(?=[^\s$])([^$\n]+?)(?<=[^\s\\])\$(?![$\d])")
+
+
+def fix_math(md):
+    """Jupyter reads $x$ (inline) and $$x$$ (display); kramdown, and so MathJax on the site, reads only $$x$$, and
+    shows it as display math only when it stands in a paragraph of its own. Rewrite the first, give the second its
+    paragraph; code is left as it is."""
+    out = []
+    for i, chunk in enumerate(CODE.split(md)):
+        if i % 2:
+            out.append(chunk)
+            continue
+        pieces = DISPLAY_MATH.split(chunk)
+        for j, piece in enumerate(pieces):
+            if j % 2 == 0:
+                pieces[j] = INLINE_MATH.sub(r"$$\1$$", piece)
+            elif re.search(r"(\A|\n)[ \t]*\Z", pieces[j - 1]) and re.match(r"[ \t]*(\n|\Z)", pieces[j + 1]):
+                pieces[j] = f"\n\n{piece}\n\n"     # alone on its lines: a display block
+        out.append(re.sub(r"\n{3,}", "\n\n", "".join(pieces)))
+    return "".join(out)
+
+
 def clean_html(html):
     html = re.sub(r"<script\b.*?</script>", "", html, flags=re.S | re.I)
     html = re.sub(r"<style\b.*?</style>", "", html, flags=re.S | re.I)
@@ -91,7 +117,7 @@ def convert(nb, image_dir, image_url):
                         source = source.replace(f"attachment:{att_name}", url)
                         break
             if source:
-                parts.append(source)
+                parts.append(fix_math(source))
             continue
         if cell.get("cell_type") != "code":
             continue
@@ -129,7 +155,7 @@ def convert(nb, image_dir, image_url):
                 elif "text/html" in data:
                     parts.append(output_block(clean_html(text_of(data["text/html"])), markdown=False, extra_class="nb-html"))
                 elif "text/markdown" in data:
-                    parts.append(output_block(text_of(data["text/markdown"])))
+                    parts.append(output_block(fix_math(text_of(data["text/markdown"]))))
                 elif "text/plain" in data:
                     parts.append(output_block(fence(text_of(data["text/plain"]))))
     return "\n\n".join(parts), images
