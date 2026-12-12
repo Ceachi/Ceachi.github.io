@@ -32,7 +32,8 @@ built by `../resume/build.sh`) and the portfolio PDF into `files/`, and builds `
   topics. Papers are never listed here.
   A blog in several parts (a topic told in steps, up to a whole course) is one entry in the list; inside it, the left
   column lists its parts and each part has previous / next links.
-- **CV**: the PDF, with download buttons for the CV and the research portfolio.
+- **Resume** (`/resume/`; the old `/cv/` redirects there): the PDF, with download buttons for the resume and the
+  research portfolio.
 
 ## Repository layout
 
@@ -44,11 +45,12 @@ built by `../resume/build.sh`) and the portfolio PDF into `files/`, and builds `
 | `_posts/` | Blog posts in English, `YYYY-MM-DD-slug.md` (none yet) |
 | `_posts/ro/` | Romanian translations: same file name and `ref` as the English post, published under `/ro/blog/` |
 | `_series/<blog>/` | A blog in several parts (English only): `index.md` (first page) + `01-….md`, `02-….md`, published under `/blog/<blog>/` |
-| `notebooks/` | Jupyter notebooks behind notebook posts and parts (not built into the site; Colab opens them from GitHub) |
+| `notebooks/` | The final run notebooks behind notebook posts and parts, copied from the playground (not built into the site; Colab opens them from GitHub) |
+| `playground/` | **Not in git, not built.** The workshop for posts with code: one folder per post with its Python environment, API keys (`.env`), data and experiments (see "Posts with code") |
 | `examples/` | One finished example per format, as templates; not on the live site (see `examples/README.md`) |
 | `_data/` | `kinds.yml` (formats), `blog_categories.yml` (topics), `navigation.yml` (header links), `ui-text.yml` (theme labels) |
 | `_includes/custom/sidebar-about.md` | The short text under the profile photo, on every page |
-| `_pages/` | `about.md` (home), `publications.html` (My Academic Papers), Blog, CV, category/tag archives, 404, sitemap |
+| `_pages/` | `about.md` (home), `publications.html` (My Academic Papers), Blog, Resume (`resume.md`), category/tag archives, 404, sitemap |
 | `images/` | `profile.jpg`, `publications/` (paper thumbnails), `posts/<slug>/` (post images, created per post), favicons, `og-image.png` (link preview on LinkedIn and other sites) |
 | `files/` | CV (public variant, no phone number) and portfolio PDFs (public downloads), `bibtex/` for the BibTeX buttons |
 | `_config.yml` | Site settings and the sidebar (`author:` name, photo, bio, links) |
@@ -57,7 +59,7 @@ built by `../resume/build.sh`) and the portfolio PDF into `files/`, and builds `
 
 | Folder / file | What it does |
 |---|---|
-| `_includes/custom/` | `list-row.html` (image-left rows: blog, home, archives), `blog-items.html` (what the blog lists: English posts + first pages of blogs in several parts), `blog-list.html` (the list with its filters and pages: blog page and format pages), `blog-topic-row.html` (the topics of one format), `entry-kind.html` + `kinds/<id>.html` (format label and format-specific details on an entry's page), `series-menu.html` / `series-nav.html` (left-column list of parts, "Part 2 of 5", list of parts, previous / next), `pub-links.html` (Abstract / DOI / PDF / BibTeX / Blog post / Code buttons), `post-menu.html` (language switch + contents on posts), `figure.html` (figures with captions), `notebook-badges.html` (Open in Colab), `scripts.html` (Abstract toggle) |
+| `_includes/custom/` | `list-row.html` (image-left rows: blog, home, archives), `blog-items.html` (what the blog lists: English posts + first pages of blogs in several parts), `blog-list.html` (the list with its filters and pages: blog page and format pages), `blog-topic-row.html` (the topics of one format), `entry-kind.html` + `kinds/<id>.html` (format label and format-specific details on an entry's page), `series-menu.html` / `series-nav.html` (left-column list of parts, "Part 2 of 5", list of parts, previous / next), `pub-links.html` (Abstract / DOI / PDF / BibTeX / Blog post / Code buttons), `post-menu.html` (language switch + contents on posts: the `##` headings, and the `###` of the section being read), `figure.html` (figures with captions), `notebook-badges.html` (Open in Colab), `scripts.html` (Abstract toggle) |
 | `_sass/custom/` | `_base.scss` (accent colour, footer, sidebar layout), `_lists.scss` (rows, buttons, abstracts), `_blog.scss` (filter, post menu, figures, notebooks, blogs in several parts), `_home.scss` (home sections, sidebar text) |
 | `_plugins/blog_rules.rb` | Build-time checks for posts and blogs in several parts (see below) |
 | `_plugins/kind_pages.rb` | One page per format (`/blog/<slug>/`), optional header links, checks of `_data/kinds.yml` |
@@ -66,7 +68,8 @@ built by `../resume/build.sh`) and the portfolio PDF into `files/`, and builds `
 | `tools/test_rules.sh` | Tests: each build rule must stop a broken entry with its message; the demo pages and a long list must build |
 | `tools/preview_test_posts.sh` | Serves a temporary copy with many generated test posts, to try pages and filters |
 | `tools/notebook_to_post.py` | Turns an already-run Jupyter/Colab notebook into a post |
-| `AGENTS.md`, `CLAUDE.md` | Rules for agents; `.claude/skills/blog-post/SKILL.md` is the post workflow |
+| `tools/playground.sh` | The workshop for posts with code: `new` (folder + Python env), `run` (runs the notebook), `draft` (notebook → draft post) |
+| `AGENTS.md`, `CLAUDE.md` | Rules for agents; `.claude/skills/blog-post/SKILL.md` is the post workflow, `.claude/skills/blog-diagrams/` the diagram style (`SKILL.md`) and its colours (`diagram_style.py`) |
 | `dev.sh` | Local preview |
 
 **Theme** (Academic Pages; change only when needed): `_layouts/`, the other files in `_includes/` and `_sass/`,
@@ -129,10 +132,65 @@ An English post without a Romanian version only warns. Do not retell a paper in 
 and translate the text. The post menu then shows an English / Română switch. Drafts work the same way:
 `_drafts/` and `_drafts/ro/` (shown only by `./dev.sh`).
 
-**From a notebook:** save the run notebook (with outputs) in the repo, then
-`python3 tools/notebook_to_post.py path/to/analysis.ipynb --title "..." --excerpt "..." --category "Digital Pathology"`.
-It writes the post with code, outputs, plots and audio players, plus "Open in Colab" (works when the repository is
-public).
+**From a notebook:** see "Posts with code" below.
+
+## Posts with code
+
+A post built on code we write and run (a guided notebook, our own diagrams, experiments) keeps the work and the
+result apart. The site is not a place for code infrastructure:
+
+```mermaid
+flowchart LR
+  subgraph W["playground/slug/ · local only, git-ignored, not built"]
+    E[".venv · libraries<br/>.env · API keys<br/>data · caches · runs"]
+    N["slug.ipynb<br/>written and run here"]
+  end
+  subgraph S["the site · in git"]
+    NB["notebooks/slug.ipynb<br/>final run notebook"]
+    P["_drafts/ → _posts/<br/>EN + RO post"]
+    I["images/posts/slug/"]
+  end
+  E --- N
+  N -- "playground.sh draft" --> NB
+  NB -- "notebook_to_post.py" --> P
+  NB --> I
+```
+
+```bash
+tools/playground.sh new dspy-prompt-search dspy matplotlib   # folder + own Python (uv) + packages + empty .env
+#   + diagram_style.py; put keys in playground/dspy-prompt-search/.env (ANTHROPIC_API_KEY=...), write
+#   dspy-prompt-search.ipynb there (VS Code / Jupyter: kernel playground/dspy-prompt-search/.venv/bin/python)
+tools/playground.sh run dspy-prompt-search --preview          # runs it up to the first cell tagged "costly"
+tools/playground.sh run dspy-prompt-search                    # the full run, outputs saved in the notebook
+tools/playground.sh draft dspy-prompt-search --title "..." --excerpt "..." --title-ro "..." --excerpt-ro "..." \
+  --category "Large Language Models"
+#   copies it to notebooks/ and writes _drafts/dspy-prompt-search.md, and the Romanian ones when
+#   playground/dspy-prompt-search/dspy-prompt-search.ro.ipynb exists (same cells, text translated)
+./dev.sh                                                      # preview at http://localhost:4000 (drafts included)
+```
+
+- **Only three things reach the site:** the post (both languages), its images and the final notebook. The
+  environment, keys, data and experiments stay in `playground/`; delete a folder there when you no longer need it.
+- **The published notebook runs anywhere:** its first cell installs the exact versions it was run with
+  (`%pip install dspy==3.5.0 ...`), and it reads keys from the environment or from Colab secrets. It never contains
+  a key, and no output prints one.
+- **Numbers in the text come from the saved outputs.** Re-running changes them (models are not deterministic), so
+  after a new run, update the text and both language versions.
+- **Text changes cost nothing.** The notebook is built by a script in the playground (`make_notebook.py`, a list of
+  cells); code cells whose source did not change keep their saved outputs, so text, diagrams and links can be
+  edited without a new run. `make_ro.py` writes the Romanian notebook from it (same cells, text translated).
+- **Long or paid cells are tagged `costly`.** `run --preview` stops before the first one, so the post can be read
+  before anything expensive runs; the full run waits for Bogdan's go-ahead.
+- **The published copies are cleaned** by `draft`: Python warnings, log lines, progress bars (on stdout or stderr)
+  and one-off notices removed, the home folder written as `~`. The Romanian notebook (`notebooks/<slug>.ro.ipynb`) is the English run with the
+  Romanian text, so both posts show the same results.
+- **Diagrams** follow `.claude/skills/blog-diagrams/SKILL.md`; every method, tool and paper named in the text is a
+  link (`AGENTS.md`, "Links").
+- **Publishing** (when Bogdan says so): move both drafts to `_posts/` and `_posts/ro/` with the date, then commit
+  them with `notebooks/<slug>.ipynb` and `images/posts/<slug>/`.
+
+`tools/notebook_to_post.py` (called by `draft`) converts without running anything: code, outputs, plots, HTML
+tables and audio players, plus "Open in Colab" / "View notebook" (they work once the notebook is on GitHub).
 
 ## Formats and topics
 
@@ -154,7 +212,7 @@ about). They are independent: a survey can be about pathology, a theory entry ab
   list; the page is part of the link (`/blog/#kind=survey&page=2`). Try a long list with `tools/preview_test_posts.sh`.
 - **Own pages**: every format has a page listing only its entries, with its topics, e.g. `/blog/surveys/`.
   Each entry's format label links there. `nav: true` in `_data/kinds.yml` also puts the page in the header menu,
-  after Blog (e.g. "Blog · Projects · CV").
+  after Blog (e.g. "Blog · Projects · Resume").
 
 ## Write a blog in several parts
 

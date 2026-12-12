@@ -9,9 +9,17 @@ Bogdan writes to agents in Romanian. Answer him in Romanian; everything on the s
 
 ## 1. Writing rules (content)
 
-**Voice.** Short, direct, friendly, first person. Say what the reader should understand and remember; leave out
-lab-notebook detail. No greetings like "Hi, I'm Bogdan" (the name is already on the page), no hype words,
-no emoji in text.
+**Voice.** Short, direct, friendly. Say what the reader should understand and remember; leave out lab-notebook
+detail. No greetings like "Hi, I'm Bogdan" (the name is already on the page), no hype words, no emoji in text.
+Stories and opinions may use the first person. Documentation (tutorials, notebook posts, guides) is written for the
+reader: say what the code, the data or the method does, or address the reader; no "I" or "we" whose meaning is unclear.
+
+**Links.** Every method, library, tool, dataset, model, paper or article the text names is a link at its first
+mention (and again where a section is about it): to its official documentation, its paper (DOI or arXiv) or the
+article itself, e.g. "MIPROv2 uses [Optuna](https://optuna.org/)'s [TPE](<Optuna's TPESampler page>)". Papers and
+articles also go in the References, with their link, cited as `[[n]](url)`. Open every link before using it: it must
+load and be the page you mean. Prefer stable addresses (DOI, arXiv, a commit link for a file in a repository) and
+the final address over one that redirects.
 
 **Facts.** Never invent a number, date, affiliation, partner, result or quote. Every claim must come from a
 source you have read: the paper (PDF or publisher page), Crossref (`https://api.crossref.org/works/<doi>`),
@@ -55,8 +63,23 @@ Every post has exactly one category from `_data/blog_categories.yml`, an `excerp
 `header.teaser` image and a `ref` shared with its translation. Write the English version first; add the
 Romanian one before publishing (correct diacritics ș/ț with comma below, Romanian number format 98,3%).
 
+**Posts with code** (a notebook we write and run, diagrams, experiments). The site is not a place for code
+infrastructure, so the work is split in two:
+- **The workshop, `playground/<slug>/`** (one folder per post, same slug as the post; git-ignored, never built):
+  its own Python environment, libraries, API keys (`.env`), downloaded data, caches, saved runs, experiments.
+  Nothing in it is published. Test and try things here, never in the site's folders.
+- **What is published**: the post in both languages (`_drafts/` while we work, `_posts/` when Bogdan says to
+  publish), its images (`images/posts/<slug>/`) and the final run notebook (`notebooks/<slug>.ipynb`, which
+  "Open in Colab" and "View notebook" open). The notebook installs its pinned packages in its first cell and reads
+  keys from the environment (or Colab secrets): it never contains a key, and no output prints one.
+
+`tools/playground.sh new | run | draft` goes from one to the other; `README.md` ("Posts with code") has the steps.
+Numbers in the text come from the run outputs, never from memory.
+
 **Figures.** Use figures from a paper only when it is open access under CC BY; end the caption with
 "Figure from [n], CC BY 4.0." and list the paper in the references. Never use images from paywalled papers.
+Draw our own diagrams as Mermaid blocks in the house style (colours by role, short labels, compact layouts):
+`.claude/skills/blog-diagrams/SKILL.md`.
 
 **About text** (`_includes/custom/sidebar-about.md`, shown under the photo on every page): a few sentences,
 generalist (turning AI research into products; computer vision, deep learning, LLM agents), with digital
@@ -74,6 +97,7 @@ phone) there; check any new PDF with `pdftotext` before adding it.
 - what the blog lists: `_includes/custom/blog-items.html` (use it instead of `site.posts` in any new list)
 - formats: `_data/kinds.yml`, their details in `_includes/custom/kinds/<id>.html`, their pages in `_plugins/kind_pages.rb`
 - build-time checks: `_plugins/blog_rules.rb` · scripts: `tools/` · local preview: `dev.sh`
+- anything a post needs to run (environments, libraries, data, experiments): `playground/<slug>/`, never committed
 
 Edit theme files (`_layouts/`, the rest of `_includes/` and `_sass/`, `assets/`) only when there is no other way,
 keep the change small, and add the file to the "Theme files edited locally" list in `README.md`.

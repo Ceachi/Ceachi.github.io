@@ -27,3 +27,9 @@ assets/js/main.min.js
 
 # Jekyll build cache
 .jekyll-cache/
+
+# Work area for posts with code: environments, API keys, data, experiments (never published; see AGENTS.md)
+/playground/
+# Secrets and Python environments, wherever they are
+.env
+.venv/

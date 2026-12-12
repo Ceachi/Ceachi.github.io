@@ -11,6 +11,8 @@ A post:
         --category "Digital Pathology" \
         [--kind theory] [--date 2026-12-01] [--tags a,b] [--draft] [--teaser posts/my-analysis/cover.png]
   writes _posts/<date>-<slug>.md (or _drafts/<slug>.md with --draft); media go to images/posts/<slug>/.
+  --lang ro: the Romanian version, from notebooks/<slug>.ro.ipynb (same code and outputs, text translated);
+  writes _posts/ro/ (or _drafts/ro/) with the same ref, and links that notebook.
 
 A part of a blog in several parts (the blog's _series/<blog>/index.md must exist):
     python3 tools/notebook_to_post.py notebooks/audio-data/spectrograms.ipynb \
@@ -86,7 +88,7 @@ def clean_html(html):
     return html.strip()
 
 
-def convert(nb, image_dir, image_url):
+def convert(nb, image_dir, image_url, alt="Output of cell"):
     lang = (nb.get("metadata", {}).get("language_info", {}) or {}).get("name") \
         or (nb.get("metadata", {}).get("kernelspec", {}) or {}).get("language") or "python"
     parts, images = [], []
@@ -135,7 +137,7 @@ def convert(nb, image_dir, image_url):
                 for mime, ext in (("image/png", "png"), ("image/jpeg", "jpg")):
                     if mime in data:
                         url = save(f"cell-{i}-{k}.{ext}", base64.b64decode(text_of(data[mime])))
-                        parts.append(output_block(f"![Output of cell {i}]({url})"))
+                        parts.append(output_block(f"![{alt} {i}]({url})"))
                         saved = True
                         break
                 if saved:
@@ -151,7 +153,7 @@ def convert(nb, image_dir, image_url):
                     continue
                 if "image/svg+xml" in data:
                     url = save(f"cell-{i}-{k}.svg", text_of(data["image/svg+xml"]))
-                    parts.append(output_block(f"![Output of cell {i}]({url})"))
+                    parts.append(output_block(f"![{alt} {i}]({url})"))
                 elif "text/html" in data:
                     parts.append(output_block(clean_html(text_of(data["text/html"])), markdown=False, extra_class="nb-html"))
                 elif "text/markdown" in data:
@@ -180,6 +182,8 @@ def main():
     ap.add_argument("--repo", default=DEFAULT_REPO)
     ap.add_argument("--branch", default=DEFAULT_BRANCH)
     ap.add_argument("--draft", action="store_true", help="write to _drafts/ (local preview only)")
+    ap.add_argument("--lang", choices=["en", "ro"], default="en",
+                    help="ro: the Romanian version (notebook <slug>.ro.ipynb), written to _posts/ro/ or _drafts/ro/")
     args = ap.parse_args()
 
     if args.excerpt and len(args.excerpt) > 200:
@@ -190,14 +194,18 @@ def main():
             sys.exit(f"_series/{args.series}/index.md does not exist: create the blog's first page first (see README.md).")
         if args.draft:
             sys.exit("--draft is for posts; a part goes live with its blog.")
+        if args.lang == "ro":
+            sys.exit("Blogs in several parts are in English only.")
     elif not (args.excerpt and args.category):
         sys.exit("A post needs --excerpt and --category (or pass --series BLOG to write a part of a blog in several parts).")
 
     nb_path = args.notebook.resolve()
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
-    slug = args.slug or re.sub(r"[^a-z0-9]+", "-", nb_path.stem.lower()).strip("-")
+    stem = re.sub(r"\.ro$", "", nb_path.stem) if args.lang == "ro" else nb_path.stem   # x.ro.ipynb -> x
+    slug = args.slug or re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
     media = f"posts/{args.series}/{slug}" if args.series else f"posts/{slug}"
-    body, images = convert(nb, ROOT / "images" / media, f"/images/{media}")
+    alt = "Rezultatul celulei" if args.lang == "ro" else "Output of cell"
+    body, images = convert(nb, ROOT / "images" / media, f"/images/{media}", alt)
 
     teaser = args.teaser or (images[0] if images else None)
     if not teaser and not args.series:
@@ -244,8 +252,8 @@ def main():
         number = args.number or (max(taken, default=0) + 1)
         out = series_dir / f"{number:02d}-{slug}.md"
     else:
-        out_dir = ROOT / ("_drafts" if args.draft else "_posts")
-        out_dir.mkdir(exist_ok=True)
+        out_dir = ROOT / ("_drafts" if args.draft else "_posts") / ("ro" if args.lang == "ro" else "")
+        out_dir.mkdir(parents=True, exist_ok=True)
         out = out_dir / (f"{slug}.md" if args.draft else f"{args.date}-{slug}.md")
     out.write_text(post, encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)}; media in images/{media}/")

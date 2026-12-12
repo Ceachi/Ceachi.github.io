@@ -2,8 +2,9 @@
   Collapsible menu on a blog post: language switch (English / Română) and the table of contents.
   On the parts of a blog in several parts (English only): {% include custom/post-menu.html lang_switch="off" %}
   Translations are linked through the shared `ref` in the front matter (English in _posts/, Romanian in _posts/ro/).
-  The contents list is built in the browser from the post's h2 headings. On wide screens the menu sits fixed
-  to the right of the article; otherwise it stays at the top of the post.
+  The contents list is built in the browser from the post's h2 headings, with the h3 headings of each section
+  nested under it and shown only for the section being read. On wide screens the menu sits fixed to the right of
+  the article; otherwise it stays at the top of the post.
 {%- endcomment -%}
 {%- assign lang = page.lang | default: 'en' -%}
 {%- assign versions = site.posts | where: "ref", page.ref -%}
@@ -36,14 +37,23 @@
   function init(menu) {
     var list = menu.querySelector('[data-post-toc]');
     var article = document.querySelector('.page__inner-wrap');
-    var headings = Array.prototype.slice.call(document.querySelectorAll('.page__content h2[id]'));
+    var headings = Array.prototype.slice.call(document.querySelectorAll('.page__content h2[id], .page__content h3[id]'));
+    var section = null, sub = null;
     headings.forEach(function (h) {
       var li = document.createElement('li');
       var a = document.createElement('a');
       a.href = '#' + h.id;
       a.textContent = h.textContent;
       li.appendChild(a);
-      list.appendChild(li);
+      if (h.tagName === 'H3' && section) {
+        /* an h3 goes in a sub-list under the h2 before it */
+        if (!sub) { sub = document.createElement('ol'); section.appendChild(sub); }
+        sub.appendChild(li);
+      } else {
+        list.appendChild(li);
+        section = li;
+        sub = null;
+      }
     });
     if (!headings.length) list.hidden = true;
 
@@ -64,12 +74,18 @@
     place();
     window.addEventListener('resize', place);
 
-    /* Highlight the section being read. */
+    /* Highlight the heading being read and open the sub-list of its section. */
     var links = list.querySelectorAll('a');
     function highlight() {
       var current = headings[0];
       headings.forEach(function (h) { if (h.getBoundingClientRect().top < 140) current = h; });
-      links.forEach(function (a) { a.classList.toggle('is-active', current && a.getAttribute('href') === '#' + current.id); });
+      var open = null;
+      links.forEach(function (a) {
+        var on = !!current && a.getAttribute('href') === '#' + current.id;
+        a.classList.toggle('is-active', on);
+        if (on) open = a.parentNode.parentNode === list ? a.parentNode : a.parentNode.parentNode.parentNode;
+      });
+      Array.prototype.forEach.call(list.children, function (li) { li.classList.toggle('is-open', li === open); });
     }
     highlight();
     window.addEventListener('scroll', highlight, { passive: true });

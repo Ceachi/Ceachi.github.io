@@ -134,6 +134,7 @@ exclude:
   - dev.sh
   - examples
   - notebooks
+  - playground
   - tools
   - tmp
   - vendor

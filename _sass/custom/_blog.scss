@@ -61,6 +61,9 @@ button.other-item:hover, button.other-item:focus-visible { background: var(--glo
 .other-item[aria-current="true"] { color: var(--global-link-color); font-weight: 700; }
 .other-item.is-empty { color: var(--global-text-color-light); cursor: default; }
 
+/* Long links (a full URL in a reference list) break where needed instead of widening the page on phones. */
+.page__content p a, .page__content li a { overflow-wrap: anywhere; }
+
 /* ---------- Blog post figures ---------- */
 .post-figure { margin: 1.5rem 0; text-align: center; }
 .post-figure img { max-width: 100%; border-radius: 6px; }
@@ -98,6 +101,10 @@ button.other-item:hover, button.other-item:focus-visible { background: var(--glo
 .page__content .post-menu__toc a { color: var(--global-text-color-light); text-decoration: none; }
 .page__content .post-menu__toc a:hover { color: var(--global-link-color); }
 .page__content .post-menu__toc a.is-active { color: var(--global-link-color); font-weight: 700; }
+/* h3 headings: a sub-list under their section, shown only while that section is read */
+.page__content .post-menu__toc ol { display: none; margin: 0.15rem 0 0.35rem; padding-left: 0.8rem; list-style: none; }
+.page__content .post-menu__toc li.is-open > ol { display: block; }
+.page__content .post-menu__toc ol li { margin: 0.15rem 0; font-size: 0.95em; }
 .page__content .post-menu.is-side { position: fixed; top: 6rem; margin: 0; max-height: calc(100vh - 8rem); overflow-y: auto; z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .page__content .post-menu > summary::after { transition: none; } }
 
