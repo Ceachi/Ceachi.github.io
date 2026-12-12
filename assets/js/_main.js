@@ -7,7 +7,8 @@
 
 // Constants for CDNs
 const PLOTLY_URL = "https://cdn.jsdelivr.net/npm/plotly.js@3.6.0/dist/plotly.min.js";
-const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+// Mermaid is served with the site (no CDN): a copy of its single-file build next to main.min.js
+const MERMAID_FILE = "mermaid-11.17.2.min.js";
 
 // Detect OS/browser preference
 const browserPref = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -48,20 +49,20 @@ function toggleTheme() {
   redrawPlotly();
 }
 
-// Defer the loading of Mermaid to only if there is a field on the page to be rendered
+// Load Mermaid only if the page has diagrams, and draw them as soon as the page is parsed (not after every image and
+// font has loaded). While they are drawn their source is hidden (_sass/custom/_blog.scss); if Mermaid cannot load,
+// the class mermaid-failed shows the source again.
 let mermaidElements = document.querySelectorAll("pre>code.language-mermaid");
 if (mermaidElements.length > 0) {
-  document.addEventListener("readystatechange", function() {
-    // Append the Mermaid module to the DOM
-    const moduleScript = document.createElement('script');
-    moduleScript.type = 'module';
-    moduleScript.textContent = `
-      import mermaid from '${MERMAID_URL}';
-      mermaid.initialize({startOnLoad:true, theme:'default'});
-      await mermaid.run({querySelector:'code.language-mermaid'});
-    `;
-    document.body.appendChild(moduleScript);
-  });
+  const mermaidScript = document.createElement("script");
+  const mainScript = document.querySelector('script[src*="main.min.js"]');
+  mermaidScript.src = mainScript.src.replace("main.min.js", MERMAID_FILE);
+  mermaidScript.onload = function() {
+    window.mermaid.initialize({startOnLoad: false, theme: "default"});
+    window.mermaid.run({querySelector: "code.language-mermaid"}).catch(function(error) { console.error(error); });
+  };
+  mermaidScript.onerror = function() { document.documentElement.classList.add("mermaid-failed"); };
+  document.head.appendChild(mermaidScript);
 }
 
 /* ==========================================================================

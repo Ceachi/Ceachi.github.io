@@ -75,6 +75,9 @@ button.other-item:hover, button.other-item:focus-visible { background: var(--glo
   background: var(--global-code-background-color); color: var(--global-code-text-color);
 }
 .page__content pre > code.language-mermaid svg { max-width: 100%; height: auto; }
+/* Until Mermaid has drawn a diagram its source is hidden (only with JavaScript on; assets/js/_main.js), and shown
+   again if Mermaid could not load. */
+html.js:not(.mermaid-failed) .page__content pre > code.language-mermaid:not([data-processed]) { color: transparent; }
 
 /* ---------- Blog post menu: language switch + contents (collapsible) ---------- */
 .page__content .post-menu {

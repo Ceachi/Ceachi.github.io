@@ -7,7 +7,7 @@ description: Draw the Mermaid diagrams of Bogdan Ceachi's blog posts and noteboo
 
 Diagrams carry the explanation in a documentation post: the reader should get the idea from the diagram and the
 two or three sentences around it. They are ```` ```mermaid ```` blocks in the post or in the notebook's markdown
-cells. The site draws them with Mermaid 11 (light theme, `assets/js/_main.js`) on a light panel in both site themes
+cells. The site draws them with Mermaid 11 (light theme, its own copy `assets/js/mermaid-11.17.2.min.js`, started by `assets/js/_main.js`) on a light panel in both site themes
 (`_sass/custom/_blog.scss`), so the colours below work in dark mode too.
 
 ## Colours: one meaning per colour

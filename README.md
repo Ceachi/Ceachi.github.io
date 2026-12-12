@@ -77,7 +77,7 @@ built by `../resume/build.sh`) and the portfolio PDF into `files/`, and builds `
 paper buttons and post menu on posts, Romanian labels, parts navigation, format label and details), `_includes/sidebar.html` (list of parts
 instead of the profile on blogs in several parts), `_layouts/default.html` (page language),
 `_includes/author-profile.html` (sidebar text), `_includes/post_pagination.html` and `_includes/read-time.html`
-(per-language labels), `_includes/scripts.html` (loads `custom/scripts.html`), `_includes/head/custom.html` (favicon note),
+(per-language labels), `_includes/scripts.html` (loads `custom/scripts.html`), `assets/js/_main.js` (Mermaid from the site's own copy, `assets/js/mermaid-11.17.2.min.js`, started as soon as the page is parsed), `_includes/head/custom.html` (favicon note),
 `_pages/category-archive.html` and `_pages/tag-archive.html` (rows, empty state), `assets/css/main.scss` (imports
 `custom/*`). Theme files deleted because nothing uses them: `_layouts/splash.html`, `talk.html`, `archive-taxonomy.html`;
 `_includes/comment.html`, `comments.html`, `comments-providers/`, `paginator.html`, `toc`, `gallery`, `feature_row`,
@@ -121,7 +121,8 @@ Text in Markdown: **bold**, *italic*, [links](https://example.com), lists, table
 Math is MathJax with kramdown's `$$...$$`: inside a sentence it is inline, in a paragraph of its own it is a
 display formula; a single `$` stays text (`tools/notebook_to_post.py` rewrites a notebook's `$x$` for you).
 Diagrams: a ```` ```mermaid ```` block (drawn on a light panel in both themes; top-down `flowchart TD` reads better on
-phones). Interactive charts: a ```` ```plotly ```` block holding the chart's Plotly JSON (it follows the light/dark theme).
+phones). Mermaid is served with the site, not from a CDN: to update it, replace `assets/js/mermaid-<version>.min.js`
+(the package's `dist/mermaid.min.js`) and the file name in `assets/js/_main.js`. Interactive charts: a ```` ```plotly ```` block holding the chart's Plotly JSON (it follows the light/dark theme).
 
 The build stops, naming the file, if a post has no category (or an unknown one), no `excerpt`, no `ref`, a missing
 teaser image, a `paper:` that matches no file in `_publications/`, or is a Romanian post without its English
